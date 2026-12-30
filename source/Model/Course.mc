@@ -5,7 +5,7 @@ class Course{
     hidden var numberOfHoles;
 
     function initialize(state, par){
-        if(state == null){
+        if(state == null || state.size() == 0){
             setUpCourse(par);
         }else{
             lastCourse(state, par);
@@ -22,21 +22,19 @@ class Course{
        	numberOfHoles = mHoles.size();
         for(var i = 0; i < mHoles.size(); i++){
             var hole = new Hole(i);
-            if(state[i] != 0){
+            if(state[i] != null && state[i] != 0){
                 hole.setThrows(state[i]);
-                mHoles[i] = hole;
-            }else{
-                mHoles[i] = hole;
             }
+            mHoles[i] = hole;
 
-            if(par != null){
+            if(par != null && i < par.size() && par[i] != null){
                 mHoles[i].setPar(par[i]);
             }
         }
     }
 
     hidden function setUpCourse(par) {
-    	if(par == null){
+    	if(par == null || par.size() == 0){
     		mHoles = new [18];
     		numberOfHoles = mHoles.size();
 	        for(var i = 0; i < mHoles.size(); i++){
@@ -48,7 +46,9 @@ class Course{
     		
     		for(var i = 0; i < numberOfHoles; i++){
     			mHoles[i] = new Hole(i);
-    			mHoles[i].setPar(par[i]);
+    			if(par[i] != null){
+    				mHoles[i].setPar(par[i]);
+    			}
     		}
     	}
     
@@ -61,9 +61,11 @@ class Course{
     	mHoles = new [numberOfHoles];
         for(var i = 0; i < mHoles.size(); i++){
             mHoles[i] = new Hole(i);
-            if(keepScore != null && keepScore.size() > i && keepScore[i].isRegistered()){
-            	mHoles[i].setThrows(keepScore[i].getThrows());
+            if(keepScore != null && keepScore.size() > i){
             	mHoles[i].setPar(keepScore[i].getPar());
+            	if(keepScore[i].isRegistered()){
+            		mHoles[i].setThrows(keepScore[i].getThrows());
+            	}
             }
         }
     }

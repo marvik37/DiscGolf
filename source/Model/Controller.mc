@@ -105,11 +105,12 @@ class Controller{
         var throws = hole.getThrows();
         
         if(throws == null){
-            hole.setThrows(hole.getPar() - 1);
+            var initial = hole.getPar() > 1 ? hole.getPar() - 1 : 1;
+            hole.setThrows(initial);
             return true;
         }
 
-        if(throws == 1){
+        if(throws <= 1){
             return true;
         }
 
@@ -141,9 +142,11 @@ class Controller{
             holes[i].restart();
         }
         mGame.selectHole(0);
+        save();
     }
     
     function createNewCourse(numberOfHoles){
     	mGame.newCourse(numberOfHoles);
+    	save();
     }
 }

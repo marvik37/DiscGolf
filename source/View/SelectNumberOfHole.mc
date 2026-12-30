@@ -1,4 +1,5 @@
 using Toybox.WatchUi as Ui;
+using Gui;
 
 class SelectNumberOfHolesView extends Ui.View{
     

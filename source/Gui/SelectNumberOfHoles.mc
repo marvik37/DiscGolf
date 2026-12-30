@@ -41,44 +41,25 @@ module Gui{
 		}
 		
 		hidden function drawNumber(){
-			StaticGui.drawText(mDc, numberOfHoles, numberPos, LARGE_FONT, CENTER_TEXT);
+			StaticGui.drawText(mDc, numberOfHoles.toString(), numberPos, LARGE_FONT, CENTER_TEXT);
 		}
 		
 		hidden function drawArrows() {
-            var up = [UP_ARROW[0], UP_ARROW[1], UP_ARROW[2]];
-            var down = [DOWN_ARROW[0], DOWN_ARROW[1], DOWN_ARROW[2]];
-            
-            var pos = [numberPos[0] - 15, numberPos[1] - 10];
+            if (mDc != null) {
+                var pos = [numberPos[0] - 15, numberPos[1] - 10];
+                var up = [
+                    [UP_ARROW[0][0] + pos[0], UP_ARROW[0][1] + pos[1] - 50],
+                    [UP_ARROW[1][0] + pos[0], UP_ARROW[1][1] + pos[1] - 50],
+                    [UP_ARROW[2][0] + pos[0], UP_ARROW[2][1] + pos[1] - 50]
+                ];
+                var down = [
+                    [DOWN_ARROW[0][0] + pos[0], DOWN_ARROW[0][1] + pos[1] + 50],
+                    [DOWN_ARROW[1][0] + pos[0], DOWN_ARROW[1][1] + pos[1] + 50],
+                    [DOWN_ARROW[2][0] + pos[0], DOWN_ARROW[2][1] + pos[1] + 50]
+                ];
 
-            setArrowPos(up, down, pos);
-                       
-            mDc.fillPolygon(up);
-            mDc.fillPolygon(down);
-
-            resetArrowPos(up, down, pos);
-        }
-		
-		hidden function setArrowPos(up, down, pos) {
-            for(var i = 0; i < up.size(); i++){
-                up[i][0] += pos[0];
-                up[i][1] += pos[1] - 50;
-            }
-
-            for(var i = 0; i < down.size(); i++){
-                down[i][0] += pos[0];
-                down[i][1] += pos[1] + 50;
-            }
-        }
-        
-        hidden function resetArrowPos(up, down, pos) {
-            for(var i = 0; i < up.size(); i++){
-                up[i][0] -= pos[0];
-                up[i][1] -= pos[1] - 50;
-            }
-
-            for(var i = 0; i < down.size(); i++){
-                down[i][0] -= pos[0];
-                down[i][1] -= pos[1] + 50;
+                mDc.fillPolygon(up);
+                mDc.fillPolygon(down);
             }
         }
 		

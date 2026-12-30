@@ -26,11 +26,9 @@ module Gui{
          
             title = height / 8;
 
-
-            if(version == MediumBig){
-                columnWidth = 23;
-            }else if(version == Big){
-            	columnWidth = 35;
+            columnWidth = (width * 85 / 100) / 9;
+            if (columnWidth < 16) {
+                columnWidth = 16;
             }
             
             top = height / 4;
@@ -54,21 +52,20 @@ module Gui{
         }
 		
 		hidden function drawScore(page){
+			col = true;
 			var startHole = 9*page - 8;
 			var lastHole = 9*page;
 			var holes = mController.getGame().getCourse().getHoles();
 			if(holes.size() < lastHole){
             	lastHole = holes.size();
             }
-			var title = "Hole " + startHole + "-" + lastHole;
-			titleText(title);
+			var titleStr = "Hole " + startHole.toString() + "-" + lastHole.toString();
+			titleText(titleStr);
 			
             var x = left + (columnWidth/2);
             
-            
-            
             for(var i = startHole; i <= lastHole; i++){
-                drawTopLine(i, x);
+                drawTopLine(i.toString(), x);
                 x += columnWidth;
             }
 
@@ -96,7 +93,7 @@ module Gui{
         }
 
         hidden function throws(hole) {
-            return hole.getThrows() == null ? "-" : hole.getThrows();
+            return hole.getThrows() == null ? "-" : hole.getThrows().toString();
         }
 
         hidden function drawTopLine(text, x){
@@ -131,47 +128,6 @@ module Gui{
         hidden function titleText(text) {
             var pos = [width/2, title];
             StaticGui.drawText(mDc, text, pos, LARGE_FONT, CENTER_TEXT);
-        }
-
-        hidden function drawScoreFront9() {
-            
-            titleText("Hole 1-9");
-
-            var holes = mController.getGame().getCourse().getHoles();
-            var x = left + (columnWidth/2);
-
-            for(var i = 1; i <= 9; i++){
-                drawTopLine(i, x);
-                x += columnWidth;
-            }
-
-            x = left + (columnWidth/2);
-            for(var i = 0; i < 9; i++){
-                color(holes[i], x);
-                drawBottomLine(throws(holes[i]), x);
-                x += columnWidth;
-            }
-        }
-
-        hidden function drawScoreBack9(){
-            
-            titleText("Hole 10-18");
-
-            var holes = mController.getGame().getCourse().getHoles();
-            var x = left + (columnWidth/2);
-
-            for(var i = 10; i <= 18; i++){
-                drawTopLine(i, x);
-                x += columnWidth;
-            }
-
-            x = left + (columnWidth/2);
-            for(var i = 9; i < holes.size(); i++){
-                color(holes[i], x);
-                drawBottomLine(throws(holes[i]), x);
-                x += columnWidth;
-            }
-
         }
 
         hidden function color(hole, x) {

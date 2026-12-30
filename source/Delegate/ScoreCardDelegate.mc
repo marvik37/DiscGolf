@@ -14,21 +14,23 @@ class ScoreCardDelegate extends Ui.BehaviorDelegate{
     function onKey(keyEvent) {
         var key = keyEvent.getKey();
 
-        switch(key){
+        switch (key) {
             case Ui.KEY_UP:
                 relatedView.previousPage();
-                break;
+                Ui.requestUpdate();
+                return true;
             case Ui.KEY_DOWN:
                 relatedView.nextPage();
-                break;
+                Ui.requestUpdate();
+                return true;
+            default:
+                return false;
         }
-        relatedView.requestUpdate();
-        return false;
     }
 
     function onTap(clickEvent) {
         relatedView.nextPage();
-        relatedView.requestUpdate();
-        return false;
+        Ui.requestUpdate();
+        return true;
     }
 }

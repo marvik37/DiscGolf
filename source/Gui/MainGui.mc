@@ -119,24 +119,16 @@ module Gui{
 
         hidden function parValue() {
             //Edit par box
-            if(mController.editPar){
-                if(version == Medium){
-                    editParValue(MEDIUM_FONT);
-                }else if(version == Small){
-                    editParValue(SMALL_FONT);
-                }else if(version == MediumBig || version == Big){
-                    editParValue(TINY_FONT);
-                }
-                    
-            }else{
-                if(version == Medium){
-                    holePar(mController.parValue(), MEDIUM_FONT);
-                }else if(version == Small ){
-                    holePar(mController.parValue(), SMALL_FONT);
-                }else if(version == MediumBig || version == Big){
-                    holePar(mController.parValue(), TINY_FONT);
-                }
-                
+            var font = TINY_FONT;
+            if (version == Medium) {
+                font = MEDIUM_FONT;
+            } else if (version == Small) {
+                font = SMALL_FONT;
+            }
+            if (mController.editPar) {
+                editParValue(font);
+            } else {
+                holePar(mController.parValue(), font);
             }
         }
 
@@ -153,10 +145,12 @@ module Gui{
         hidden function topText(text) {
             if (mDc != null) {
                 var pos = [width/2, height/6];
-                if(mController.changeHole){
-                    mDc.fillRectangle(pos[0] - 50, pos[1] - Gfx.getFontHeight(LARGE_FONT)/2, 100, Gfx.getFontHeight(LARGE_FONT));
+                if (mController.changeHole) {
+                    var boxW = mDc.getTextWidthInPixels(text, LARGE_FONT) + 16;
+                    var boxH = Gfx.getFontHeight(LARGE_FONT);
+                    mDc.fillRectangle(pos[0] - (boxW / 2), pos[1] - (boxH / 2), boxW, boxH);
                     frontColor(StaticGui.getWhiteColor());
-                }else{
+                } else {
                     frontColor(StaticGui.getBlackColor());
                 }
                 StaticGui.drawText(mDc, text, pos, LARGE_FONT, CENTER_TEXT);
@@ -205,12 +199,11 @@ module Gui{
 
         hidden function parText() {
             var pos = parSection;
-            if(version == Small  || version == MediumBig || version == Big){
-                StaticGui.drawText(mDc, "Par", pos, SMALL_FONT, CENTER_TEXT);
-            }else if(version == Medium){
+            if (version == Medium) {
                 StaticGui.drawText(mDc, "Par", pos, MEDIUM_FONT, CENTER_TEXT);
+            } else {
+                StaticGui.drawText(mDc, "Par", pos, SMALL_FONT, CENTER_TEXT);
             }
-            
         }
 
         hidden function holePar(par, font) {
@@ -225,41 +218,20 @@ module Gui{
 
         hidden function drawArrows() {
             if (mDc != null) {
-                var up = [UP_ARROW[0], UP_ARROW[1], UP_ARROW[2]];
-                var down = [DOWN_ARROW[0], DOWN_ARROW[1], DOWN_ARROW[2]];
-                
-                var pos = [arrowPos[0], arrowPos[1]];
+                var pos = arrowPos;
+                var up = [
+                    [UP_ARROW[0][0] + pos[0], UP_ARROW[0][1] + pos[1] - 15],
+                    [UP_ARROW[1][0] + pos[0], UP_ARROW[1][1] + pos[1] - 15],
+                    [UP_ARROW[2][0] + pos[0], UP_ARROW[2][1] + pos[1] - 15]
+                ];
+                var down = [
+                    [DOWN_ARROW[0][0] + pos[0], DOWN_ARROW[0][1] + pos[1] + 15],
+                    [DOWN_ARROW[1][0] + pos[0], DOWN_ARROW[1][1] + pos[1] + 15],
+                    [DOWN_ARROW[2][0] + pos[0], DOWN_ARROW[2][1] + pos[1] + 15]
+                ];
 
-                setArrowPos(up, down, pos);
-               
                 mDc.fillPolygon(up);
                 mDc.fillPolygon(down);
-
-                resetArrowPos(up, down, pos);
-            }
-        }
-
-        hidden function resetArrowPos(up, down, pos) {
-            for(var i = 0; i < up.size(); i++){
-                up[i][0] -= pos[0];
-                up[i][1] -= pos[1] - 15;
-            }
-
-            for(var i = 0; i < down.size(); i++){
-                down[i][0] -= pos[0];
-                down[i][1] -= pos[1] + 15;
-            }
-        }
-
-        hidden function setArrowPos(up, down, pos) {
-            for(var i = 0; i < up.size(); i++){
-                up[i][0] += pos[0];
-                up[i][1] += pos[1] - 15;
-            }
-
-            for(var i = 0; i < down.size(); i++){
-                down[i][0] += pos[0];
-                down[i][1] += pos[1] + 15;
             }
         }
     }
