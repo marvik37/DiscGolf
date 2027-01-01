@@ -82,16 +82,14 @@ module Gui {
         }
 
         function getVersion() {
-            if(height == 180){
-                return Medium;
-            }else if(height == 148){
-                return Small;
-            }else if(height == 240 || height == 280 || height == 260 || height == 218){
+            if (height >= 360) {
+                return Big;
+            } else if (height >= 218) {
                 return MediumBig;
-            }else if(height == 390){
-            	return Big;
+            } else if (height >= 170) {
+                return Medium;
             }
-            return null;
+            return Small;
         }
 
         /** Color **/
@@ -104,12 +102,11 @@ module Gui {
         function backgroundColor(color) {
             if (mDc != null) {
                 if (color != null) {
-                    mDc.setColor(Gfx.COLOR_WHITE, Gfx.COLOR_TRANSPARENT);
-                    mDc.fillRectangle(0, 0, width, height);
+                    mDc.setColor(color, Gfx.COLOR_TRANSPARENT);
                 } else {
                     mDc.setColor(Gfx.COLOR_WHITE, Gfx.COLOR_TRANSPARENT);
-                    mDc.fillRectangle(0, 0, width, height);
                 }
+                mDc.fillRectangle(0, 0, width, height);
             }
         }
 

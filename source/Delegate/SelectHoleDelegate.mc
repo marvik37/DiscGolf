@@ -16,20 +16,21 @@ class SelectHoleDelegate extends Ui.BehaviorDelegate{
     function onKey(keyEvent) {
         var key = keyEvent.getKey();
 
-        switch(key){
+        switch (key) {
             case Ui.KEY_UP:
                 mController.previousHole();
-                break;
+                Ui.requestUpdate();
+                return true;
             case Ui.KEY_DOWN:
                 mController.nextHole();
-                break;
+                Ui.requestUpdate();
+                return true;
             case Ui.KEY_ENTER:
                 Ui.popView(Ui.SLIDE_IMMEDIATE);
+                return true;
+            default:
                 return false;
-                break;
         }
-        relatedView.requestUpdate();
-        return false;
     }
 
     function onBack() {
@@ -38,36 +39,39 @@ class SelectHoleDelegate extends Ui.BehaviorDelegate{
     }
 
     function onTap(clickEvent) {
+        if (relatedView == null || relatedView.lineUp == null || relatedView.lineDown == null) {
+            return false;
+        }
         var coordinate = clickEvent.getCoordinates();
         var upRow = relatedView.lineUp;
         var downRow = relatedView.lineDown;
 
-        if(coordinate[1] < upRow[1]){
+        if (coordinate[1] < upRow[1]) {
             mController.previousHole();
-            relatedView.requestUpdate();
-        }
-        else if(coordinate[1] > downRow[1]){
+            Ui.requestUpdate();
+        } else if (coordinate[1] > downRow[1]) {
             mController.nextHole();
-            relatedView.requestUpdate();
-        }
-        else{
+            Ui.requestUpdate();
+        } else {
             Ui.popView(Ui.SLIDE_IMMEDIATE);
         }
-        return false;
+        return true;
     }
 
     function onSwipe(evt) {
         var dir = evt.getDirection();
-        switch(dir){
+        switch (dir) {
             case Ui.SWIPE_UP:
                 mController.nextHole();
-                break;
+                Ui.requestUpdate();
+                return true;
             case Ui.SWIPE_DOWN:
                 mController.previousHole();
-                break;
+                Ui.requestUpdate();
+                return true;
+            default:
+                return false;
         }
-        relatedView.requestUpdate();
-        return false;
     }
     
 }

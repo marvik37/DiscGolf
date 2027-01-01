@@ -19,17 +19,27 @@ class Time{
     }
 
     function start() {
-    	getTime();
-        timer.start(method(:update), 60000 - (time.sec * 1000), false);
+        getTime();
+        var delay = (60 - time.sec) * 1000;
+        if (delay <= 0) {
+            delay = 60000;
+        }
+        timer.stop();
+        timer.start(method(:update), delay, false);
     }
-	
-	hidden function getTime(){
-		time = System.getClockTime();
-		hour = time.hour.format("%02d");
+
+    function stop() {
+        timer.stop();
+    }
+
+    hidden function getTime() {
+        time = System.getClockTime();
+        hour = time.hour.format("%02d");
         minutes = time.min.format("%02d");
-	}
-	
+    }
+
     function now() {
+        getTime();
         return hour + ":" + minutes;
     }
 

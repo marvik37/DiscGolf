@@ -1,7 +1,8 @@
 using Toybox.WatchUi as Ui;
 using Toybox.System as Sys;
+using Toybox.Lang;
 using Toybox.Timer;
-
+using Gui;
 
 
 class DiscGolfDelegate extends Ui.BehaviorDelegate {
@@ -10,102 +11,109 @@ class DiscGolfDelegate extends Ui.BehaviorDelegate {
     hidden var mController;
     hidden var mKeys;
     hidden var timer;
-
-
+    hidden var enterHoldTriggered = false;
 
     function initialize(view, controller) {
         BehaviorDelegate.initialize();
         relatedView = view;
         mController = controller;
-        mKeys = new [Ui has :EXTENDED_KEYS ? 23 : 16];
+        mKeys = {};
         timer = new Timer.Timer();
     }
 
     function onKey(keyEvent) {
         var key = keyEvent.getKey();
-        System.println(key);
-        
-        if(mController.editPar){
+
+        if (key == Ui.KEY_ENTER && enterHoldTriggered) {
+            enterHoldTriggered = false;
+            return true;
+        }
+
+        if (mController.editPar) {
             return editPar(key);
-        }
-        else if (mController.changeHole){
+        } else if (mController.changeHole) {
             return setHole(key);
-        }
-        else{
+        } else {
             return setThrows(key);
         }
     }
 
     function onTap(keyEvent) {
-        
-        if(mController.editPar){
-            editParTap(keyEvent);
+        if (mController.editPar) {
+            return editParTap(keyEvent);
+        } else if (mController.changeHole) {
+            return setHoleTap(keyEvent);
+        } else {
+            return setThrowsTap(keyEvent);
         }
-        else if(mController.changeHole){
-            setHoleTap(keyEvent);
-        }
-        else
-        {
-            setThrowsTap(keyEvent);
-        }
-        
-        
-        return false;
     }
-	
+
     hidden function setThrowsTap(keyEvent) {
-        if(tapUp(keyEvent)){
-                mController.plussOne();
-                relatedView.requestUpdate();
-            }
-        if(tapDown(keyEvent)){
-            mController.minusOne();
-            relatedView.requestUpdate();
+        if (tapUp(keyEvent)) {
+            mController.plussOne();
+            Ui.requestUpdate();
+            return true;
         }
+        if (tapDown(keyEvent)) {
+            mController.minusOne();
+            Ui.requestUpdate();
+            return true;
+        }
+        return false;
     }
 
     hidden function setHoleTap(keyEvent) {
-        if(tapUp(keyEvent)){
+        if (tapUp(keyEvent)) {
             mController.nextHole();
+            Ui.requestUpdate();
+            return true;
         }
-        if(tapDown(keyEvent)){
+        if (tapDown(keyEvent)) {
             mController.previousHole();
+            Ui.requestUpdate();
+            return true;
         }
-        relatedView.requestUpdate();
+        return false;
     }
 
     hidden function editParTap(keyEvent) {
-        if(tapUp(keyEvent)){
-                mController.parPluss();
-                relatedView.requestUpdate();
-            }
-        if(tapDown(keyEvent)){
-            mController.parMinus();
-            relatedView.requestUpdate();
+        if (tapUp(keyEvent)) {
+            mController.parPluss();
+            Ui.requestUpdate();
+            return true;
         }
+        if (tapDown(keyEvent)) {
+            mController.parMinus();
+            Ui.requestUpdate();
+            return true;
+        }
+        return false;
     }
 
     hidden function tapDown(keyEvent) {
+        if (relatedView == null || relatedView.gui == null) {
+            return false;
+        }
         var coordinates = keyEvent.getCoordinates();
-        var gui = relatedView.gui;
-        var tapDown = gui.tapBoxDown;
+        var tapDown = relatedView.gui.tapBoxDown;
 
-        return coordinates[0] > tapDown[0] && coordinates[0] < tapDown[0] + gui.TAP_BOX_WIDTH
-        && coordinates[1] > tapDown[1] && coordinates[1] < tapDown[1] + gui.TAP_BOX_HEIGHT;
-
+        return coordinates[0] > tapDown[0] && coordinates[0] < tapDown[0] + Gui.TAP_BOX_WIDTH
+            && coordinates[1] > tapDown[1] && coordinates[1] < tapDown[1] + Gui.TAP_BOX_HEIGHT;
     }
 
     hidden function tapUp(keyEvent) {
+        if (relatedView == null || relatedView.gui == null) {
+            return false;
+        }
         var coordinates = keyEvent.getCoordinates();
-        var gui = relatedView.gui;
-        var tapUp = gui.tapBoxUp;
+        var tapUp = relatedView.gui.tapBoxUp;
 
-        return coordinates[0] > tapUp[0] && coordinates[0] < tapUp[0] + gui.TAP_BOX_WIDTH
-        && coordinates[1] > tapUp[1] && coordinates[1] < tapUp[1] + gui.TAP_BOX_HEIGHT;
+        return coordinates[0] > tapUp[0] && coordinates[0] < tapUp[0] + Gui.TAP_BOX_WIDTH
+            && coordinates[1] > tapUp[1] && coordinates[1] < tapUp[1] + Gui.TAP_BOX_HEIGHT;
     }
 
-    hidden function setHole(key){
-        switch(key){
+    hidden function setHole(key) {
+        switch (key) {
             case Ui.KEY_UP:
                 mController.nextHole();
                 break;
@@ -113,47 +121,51 @@ class DiscGolfDelegate extends Ui.BehaviorDelegate {
                 mController.previousHole();
                 break;
             case Ui.KEY_ENTER:
-                mController.changeHole = false;
-                break;
             case Ui.KEY_ESC:
                 mController.changeHole = false;
                 break;
+            default:
+                return false;
         }
-        relatedView.requestUpdate();
+        Ui.requestUpdate();
         return true;
     }
 
     hidden function setThrows(key) {
-        switch(key){
+        switch (key) {
             case Ui.KEY_UP:
                 mController.plussOne();
-                break;
+                Ui.requestUpdate();
+                return true;
             case Ui.KEY_DOWN:
                 mController.minusOne();
-                break;
+                Ui.requestUpdate();
+                return true;
             case Ui.KEY_ENTER:
                 mController.nextHole();
-                break;
+                Ui.requestUpdate();
+                return true;
+            default:
+                return false;
         }
-        relatedView.requestUpdate();
-        return false;
     }
-    
-    function onSwipe(swipeEvent){
-    	var dir = swipeEvent.getDirection();
-        System.println(dir);    	
-    	if(dir == Ui.SWIPE_LEFT){
-    		mController.nextHole();
-    	}
-    	else if(dir == Ui.SWIPE_RIGHT){
-    		mController.previousHole();
-    	}    		
-    	relatedView.requestUpdate();
-    	return true;
+
+    function onSwipe(swipeEvent) {
+        var dir = swipeEvent.getDirection();
+        if (dir == Ui.SWIPE_LEFT) {
+            mController.nextHole();
+            Ui.requestUpdate();
+            return true;
+        } else if (dir == Ui.SWIPE_RIGHT) {
+            mController.previousHole();
+            Ui.requestUpdate();
+            return true;
+        }
+        return false;
     }
 
     hidden function editPar(key) {
-        switch(key){
+        switch (key) {
             case Ui.KEY_UP:
                 mController.parPluss();
                 break;
@@ -161,25 +173,25 @@ class DiscGolfDelegate extends Ui.BehaviorDelegate {
                 mController.parMinus();
                 break;
             case Ui.KEY_ENTER:
-                mController.editPar = false;
-                break;
             case Ui.KEY_ESC:
                 mController.editPar = false;
                 break;
+            default:
+                return false;
         }
-        relatedView.requestUpdate();
+        Ui.requestUpdate();
         return true;
     }
 
     function onMenu() {
         mController.editPar = false;
+        mController.changeHole = false;
         pushMenu();
         return true;
     }
 
     function onHold(evt) {
-        onMenu();
-        return false;
+        return onMenu();
     }
 
     function pushMenu() {
@@ -199,37 +211,35 @@ class DiscGolfDelegate extends Ui.BehaviorDelegate {
 
     function onKeyPressed(evt) {
         var key = evt.getKey();
-        var now = Sys.getTimer();
-        mKeys[key] = now;
+        mKeys[key] = Sys.getTimer();
 
-        if(key == Ui.KEY_ENTER){
+        if (key == Ui.KEY_ENTER) {
+            enterHoldTriggered = false;
+            timer.stop();
             timer.start(method(:changeHole), 800, false);
         }
-        return true;
+        return false;
     }
 
     function changeHole() {
-        if(mKeys[Ui.KEY_ENTER] != null){
+        if (mKeys.hasKey(Ui.KEY_ENTER) && mKeys[Ui.KEY_ENTER] != null) {
+            enterHoldTriggered = true;
             mController.changeHole = true;
-            relatedView.requestUpdate();
+            Ui.requestUpdate();
         }
     }
 
     function onKeyReleased(evt) {
         var key = evt.getKey();
 
-        if (mKeys[key] != null) {
-            var now = Sys.getTimer();
-            var delta = now - mKeys[key];
-
-            Sys.println(Lang.format("Key $1$ held for $2$ms", [ key, delta ]));
-            
-            
-
-            mKeys[key] = null;
-            relatedView.requestUpdate();
+        if (key == Ui.KEY_ENTER) {
+            timer.stop();
         }
-        return true;
+
+        if (mKeys.hasKey(key) && mKeys[key] != null) {
+            mKeys[key] = null;
+        }
+        return false;
     }
 
 }

@@ -8,7 +8,12 @@ class Game{
     }
 	
 	function newCourse(numbOfHoles){
+		var currentIndex = activeHole != null ? activeHole.getIndex() : 0;
 		mCourse.createCourse(numbOfHoles);
+		if(currentIndex >= numbOfHoles){
+			currentIndex = numbOfHoles - 1;
+		}
+		selectHole(currentIndex);
 	}
 	
     function firstNotRegisterdHole() {
@@ -16,7 +21,6 @@ class Game{
         for(var i = 0; i < holes.size(); i++){
             if(!holes[i].isRegistered()){
                 return holes[i];
-                break;
             }
         }
         return holes[0];

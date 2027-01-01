@@ -1,4 +1,5 @@
 using Toybox.WatchUi as Ui;
+using Gui;
 
 class SelectHoleView extends Ui.View{
     

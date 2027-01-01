@@ -23,6 +23,12 @@ class DiscGolfApp extends Application.AppBase {
 
     // onStop() is called when your application is exiting
     function onStop(state) {
+        if (time != null) {
+            time.stop();
+        }
+        if (controller != null) {
+            controller.save();
+        }
     }
 
     // Return the initial view of your application here

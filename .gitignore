@@ -1,2 +1,16 @@
-
+# Connect IQ build outputs
 bin/
+*.prg
+*.prg.debug.xml
+*.iq
+
+# Developer signing keys (never commit!)
+*.der
+*.pem
+
+# IDE / OS files
+.metadata/
+.idea/
+.project
+*.iml
+.DS_Store

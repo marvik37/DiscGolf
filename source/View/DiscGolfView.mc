@@ -1,3 +1,4 @@
+using Toybox.Application as App;
 using Toybox.WatchUi;
 using Toybox.System as Sys;
 using Gui;
@@ -39,6 +40,10 @@ class DiscGolfView extends WatchUi.View {
     // state of this View here. This includes freeing resources from
     // memory.
     function onHide() {
+        var app = App.getApp();
+        if (app != null && app.time != null) {
+            app.time.stop();
+        }
     }
 
 }
