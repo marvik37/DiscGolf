@@ -131,7 +131,7 @@ module Gui{
         }
 
         hidden function color(hole, x) {
-            if (hole.getThrows() == null){
+            if (!mController.isParEnabled() || hole.getThrows() == null){
                 return;
             }
             if (mDc != null) {

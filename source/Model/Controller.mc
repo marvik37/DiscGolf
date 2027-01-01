@@ -4,12 +4,43 @@ using Toybox.Application.Storage;
 class Controller{
 
     hidden var mGame;
+    hidden var mUsePar = true;
+    hidden var mStartAtPar = true;
     
     var editPar = false;
     var changeHole = false;
 
     function initialize(game) {
         mGame = game;
+        var savedUsePar = Storage.getValue("UsePar");
+        if (savedUsePar != null) {
+            mUsePar = savedUsePar;
+        }
+        var savedStartAtPar = Storage.getValue("StartAtPar");
+        if (savedStartAtPar != null) {
+            mStartAtPar = savedStartAtPar;
+        }
+    }
+
+    function isParEnabled() {
+        return mUsePar;
+    }
+
+    function setParEnabled(enabled) {
+        mUsePar = enabled;
+        if (!mUsePar) {
+            editPar = false;
+        }
+        Storage.setValue("UsePar", mUsePar);
+    }
+
+    function isStartAtPar() {
+        return mStartAtPar;
+    }
+
+    function setStartAtPar(enabled) {
+        mStartAtPar = enabled;
+        Storage.setValue("StartAtPar", mStartAtPar);
     }
 
     function getGame(){
@@ -93,7 +124,11 @@ class Controller{
         var throws = hole.getThrows();
 
         if(throws == null){
-            hole.setThrows(hole.getPar());
+            if(mUsePar && mStartAtPar){
+                hole.setThrows(hole.getPar());
+            }else{
+                hole.setThrows(1);
+            }
             return true;
         }
         hole.setThrows(throws + 1);
@@ -105,8 +140,12 @@ class Controller{
         var throws = hole.getThrows();
         
         if(throws == null){
-            var initial = hole.getPar() > 1 ? hole.getPar() - 1 : 1;
-            hole.setThrows(initial);
+            if(mUsePar && mStartAtPar){
+                var initial = hole.getPar() > 1 ? hole.getPar() - 1 : 1;
+                hole.setThrows(initial);
+            }else{
+                hole.setThrows(1);
+            }
             return true;
         }
 
@@ -134,6 +173,8 @@ class Controller{
 
         Storage.setValue("CurrentGame", state);
         Storage.setValue("Par", par);
+        Storage.setValue("UsePar", mUsePar);
+        Storage.setValue("StartAtPar", mStartAtPar);
     }
 
     function newGame() {

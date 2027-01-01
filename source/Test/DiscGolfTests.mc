@@ -64,6 +64,8 @@ function testHoleScoringAndRestart(logger) {
 
 (:test)
 function testControllerThrowsAndScoreFormatting(logger) {
+    Storage.deleteValue("UsePar");
+    Storage.deleteValue("StartAtPar");
     var course = new Course(null, null);
     var game = new Game(course);
     var ctrl = new Controller(game);
@@ -141,6 +143,8 @@ function testControllerParEditing(logger) {
 
 (:test)
 function testChangeNumberOfHolesRebindsActiveHole(logger) {
+    Storage.deleteValue("UsePar");
+    Storage.deleteValue("StartAtPar");
     var course = new Course(null, null);
     var game = new Game(course);
     var ctrl = new Controller(game);
@@ -175,6 +179,8 @@ function testChangeNumberOfHolesRebindsActiveHole(logger) {
 
 (:test)
 function testNewGameResetsAllHolesAndSelectsHole1(logger) {
+    Storage.deleteValue("UsePar");
+    Storage.deleteValue("StartAtPar");
     var course = new Course(null, null);
     var game = new Game(course);
     var ctrl = new Controller(game);
@@ -195,6 +201,8 @@ function testNewGameResetsAllHolesAndSelectsHole1(logger) {
 
 (:test)
 function testSaveAndRestoreFromStorage(logger) {
+    Storage.deleteValue("UsePar");
+    Storage.deleteValue("StartAtPar");
     var course = new Course(null, null);
     var game = new Game(course);
     var ctrl = new Controller(game);
@@ -215,5 +223,68 @@ function testSaveAndRestoreFromStorage(logger) {
     Test.assertEqual(restoredCtrl.totalScore(), "-1");
     // First unregistered hole should be hole 3
     Test.assertEqual(restoredCtrl.currentHole(), 3);
+    return true;
+}
+
+(:test)
+function testStartAtOneSetting(logger) {
+    Storage.deleteValue("UsePar");
+    Storage.deleteValue("StartAtPar");
+    var course = new Course(null, null);
+    var game = new Game(course);
+    var ctrl = new Controller(game);
+
+    Test.assertEqual(ctrl.isParEnabled(), true);
+    Test.assertEqual(ctrl.isStartAtPar(), true);
+
+    ctrl.setStartAtPar(false);
+    Test.assertEqual(ctrl.isStartAtPar(), false);
+
+    // Pressing up on unregistered hole starts at 1, then increments normally
+    ctrl.plussOne();
+    Test.assertEqual(ctrl.currentHoleThrows(), "1");
+    ctrl.plussOne();
+    Test.assertEqual(ctrl.currentHoleThrows(), "2");
+
+    // Pressing down on unregistered hole also starts at 1
+    ctrl.nextHole();
+    ctrl.minusOne();
+    Test.assertEqual(ctrl.currentHoleThrows(), "1");
+
+    // Setting persists across Controller instances
+    var restoredCtrl = new Controller(new Game(new Course(null, null)));
+    Test.assertEqual(restoredCtrl.isStartAtPar(), false);
+    Storage.deleteValue("StartAtPar");
+    return true;
+}
+
+(:test)
+function testUseParDisabled(logger) {
+    Storage.deleteValue("UsePar");
+    Storage.deleteValue("StartAtPar");
+    var course = new Course(null, null);
+    var game = new Game(course);
+    var ctrl = new Controller(game);
+
+    ctrl.editPar = true;
+    ctrl.setParEnabled(false);
+    Test.assertEqual(ctrl.isParEnabled(), false);
+    Test.assertEqual(ctrl.editPar, false);
+
+    // Even when StartAtPar is true, disabling Par forces shots to start at 1
+    Test.assertEqual(ctrl.isStartAtPar(), true);
+    ctrl.plussOne();
+    Test.assertEqual(ctrl.currentHoleThrows(), "1");
+    ctrl.plussOne();
+    Test.assertEqual(ctrl.currentHoleThrows(), "2");
+
+    ctrl.nextHole();
+    ctrl.minusOne();
+    Test.assertEqual(ctrl.currentHoleThrows(), "1");
+
+    // Setting persists across Controller instances
+    var restoredCtrl = new Controller(new Game(new Course(null, null)));
+    Test.assertEqual(restoredCtrl.isParEnabled(), false);
+    Storage.deleteValue("UsePar");
     return true;
 }
