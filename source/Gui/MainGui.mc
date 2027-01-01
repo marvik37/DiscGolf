@@ -118,6 +118,9 @@ module Gui{
         }
 
         hidden function parValue() {
+            if (!mController.isParEnabled()) {
+                return;
+            }
             //Edit par box
             var font = TINY_FONT;
             if (version == Medium) {
@@ -171,6 +174,11 @@ module Gui{
         }
 
         hidden function totalThrows(throws, score) {
+            if (!mController.isParEnabled()) {
+                var noParPos = [totalSection[0], scoreValueSection[1]];
+                StaticGui.drawText(mDc, throws, noParPos, LARGE_FONT, CENTER_TEXT);
+                return;
+            }
             var pos = [totalSection[0], totalSection[1]];
             pos[1] += Gfx.getFontHeight(MEDIUM_FONT)+5;
             var text = score + "(" + throws + ")";
@@ -193,7 +201,7 @@ module Gui{
         }
 
         hidden function totalText() {
-            var pos = totalSection;
+            var pos = mController.isParEnabled() ? totalSection : parSection;
             StaticGui.drawText(mDc, "Total", pos, MEDIUM_FONT, CENTER_TEXT);
         }
 
@@ -213,7 +221,9 @@ module Gui{
         hidden function drawLabels(){
             scoreText();
             totalText();
-            parText();
+            if (mController.isParEnabled()) {
+                parText();
+            }
         }
 
         hidden function drawArrows() {

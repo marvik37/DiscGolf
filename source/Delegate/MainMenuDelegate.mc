@@ -28,8 +28,20 @@ class MainMenuDelegate extends Ui.Menu2InputDelegate{
             Ui.popView(Ui.SLIDE_IMMEDIATE);
             Ui.pushView(picker, new SelectNumberOfHolesDelegate(picker, mController), Ui.SLIDE_UP);
         } else if (id.equals("changePar")) {
-            mController.editPar = true;
+            if (mController.isParEnabled()) {
+                mController.editPar = true;
+            }
             Ui.popView(Ui.SLIDE_DOWN);
+            Ui.requestUpdate();
+        } else if (id.equals("usePar")) {
+            if (item instanceof Ui.ToggleMenuItem) {
+                mController.setParEnabled(item.isEnabled());
+            }
+            Ui.requestUpdate();
+        } else if (id.equals("startAtPar")) {
+            if (item instanceof Ui.ToggleMenuItem) {
+                mController.setStartAtPar(item.isEnabled());
+            }
             Ui.requestUpdate();
         }
     }

@@ -197,10 +197,14 @@ class DiscGolfDelegate extends Ui.BehaviorDelegate {
     function pushMenu() {
         var menu = new Ui.Menu2({:title=>"Menu"});
         menu.addItem(new Ui.MenuItem("Select hole", null, "selectHole", null));
-        menu.addItem(new Ui.MenuItem("Edit Par", null, "changePar", null));
+        if (mController.isParEnabled()) {
+            menu.addItem(new Ui.MenuItem("Edit Par", null, "changePar", null));
+        }
         menu.addItem(new Ui.MenuItem("Number of holes", null, "numberOfHoles", null));
         menu.addItem(new Ui.MenuItem("New game", null, "newGame", null));
         menu.addItem(new Ui.MenuItem("Scorecard", null, "scorecard", null));
+        menu.addItem(new Ui.ToggleMenuItem("Use Par", {:enabled=>"On", :disabled=>"Off"}, "usePar", mController.isParEnabled(), null));
+        menu.addItem(new Ui.ToggleMenuItem("Start at Par", {:enabled=>"Starts at par", :disabled=>"Starts at 1"}, "startAtPar", mController.isStartAtPar(), null));
         Ui.pushView(menu, new MainMenuDelegate(mController), Ui.SLIDE_UP);
     }
 
